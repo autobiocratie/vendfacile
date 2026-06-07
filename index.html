@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+  <meta name="theme-color" content="#1a0533"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>VendFacile</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0e0118;
+      --surface: #1a0533;
+      --surface2: #250845;
+      --accent: #c084fc;
+      --accent2: #38bdf8;
+      --accent3: #fb923c;
+      --green: #4ade80;
+      --text: #f0e6ff;
+      --muted: #9f7ec0;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Fond animé */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, #3b0764 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, #0c4a6e 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 60% 40%, #581c87 0%, transparent 50%);
+      animation: bgpulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes bgpulse {
+      0% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 0 100px; }
+
+    /* Header */
+    .header {
+      padding: 52px 24px 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .logo {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 32px rgba(192,132,252,0.4);
+    }
+    .header-text h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header-text p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Steps indicator */
+    .steps {
+      display: flex; align-items: center;
+      padding: 0 24px; margin-bottom: 24px; gap: 0;
+    }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; font-family: 'Syne', sans-serif;
+      border: 2px solid var(--surface2);
+      background: var(--surface); color: var(--muted);
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .step-dot.active { background: var(--accent); border-color: var(--accent); color: #1a0533; }
+    .step-dot.done   { background: var(--green);  border-color: var(--green);  color: #1a0533; }
+    .step-line { flex: 1; height: 2px; background: var(--surface2); }
+    .step-line.done { background: var(--green); }
+
+    /* Cards */
+    .card {
+      margin: 0 16px 16px;
+      background: var(--surface);
+      border: 1px solid rgba(192,132,252,0.15);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: none;
+    }
+    .card.active { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    .card-head {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid rgba(192,132,252,0.1);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-icon { font-size: 20px; }
+    .card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+    .card-body { padding: 20px; }
+
+    /* Zone photo */
+    .photo-zone {
+      border: 2px dashed rgba(192,132,252,0.3);
+      border-radius: 14px;
+      min-height: 200px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      cursor: pointer; gap: 12px;
+      background: rgba(192,132,252,0.04);
+      transition: all 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .photo-zone:active { background: rgba(192,132,252,0.1); }
+    .photo-zone img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; border-radius: 12px; }
+    .photo-zone-text { font-size: 14px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .photo-icon { font-size: 42px; }
+    #file-input { display: none; }
+
+    /* Boutons */
+    .btn {
+      width: 100%; padding: 14px;
+      border-radius: 12px; border: none;
+      font-size: 15px; font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.1s, opacity 0.1s;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.9; }
+    .btn + .btn { margin-top: 10px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #a855f7);
+      color: #1a0533;
+      box-shadow: 0 4px 24px rgba(192,132,252,0.35);
+    }
+    .btn-lbc    { background: #FF6E14; color: #fff; }
+    .btn-vinted { background: #09B1BA; color: #fff; }
+    .btn-market { background: #1877F2; color: #fff; }
+    .btn-all    { background: linear-gradient(135deg, #FF6E14, #09B1BA); color: #fff; box-shadow: 0 4px 20px rgba(9,177,186,0.3); }
+    .btn-ghost  { background: rgba(192,132,252,0.1); color: var(--accent); border: 1px solid rgba(192,132,252,0.2); }
+
+    /* Champs */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.3px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 12px 14px;
+      background: var(--surface2);
+      border: 1px solid rgba(192,132,252,0.15);
+      border-radius: 10px;
+      color: var(--text); font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none; border-color: var(--accent);
+    }
+    .field textarea { min-height: 90px; resize: none; line-height: 1.6; }
+    .field select option { background: #250845; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Loader */
+    .loader {
+      display: none; text-align: center; padding: 30px 0;
+    }
+    .loader.active { display: block; }
+    .spinner {
+      width: 44px; height: 44px; margin: 0 auto 14px;
+      border: 3px solid rgba(192,132,252,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader p { font-size: 14px; color: var(--muted); }
+
+    /* Badge annonce générée */
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(192,132,252,0.15);
+      border: 1px solid rgba(192,132,252,0.3);
+      color: var(--accent); font-size: 12px;
+      padding: 5px 12px; border-radius: 20px; margin-bottom: 16px;
+    }
+
+    /* Plateformes */
+    .platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--surface2); border: 1px solid rgba(192,132,252,0.3);
+      color: var(--text); padding: 12px 20px; border-radius: 30px;
+      font-size: 13px; font-weight: 500; z-index: 999;
+      opacity: 0; transition: all 0.3s; white-space: nowrap;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Nav bottom */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(26,5,51,0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(192,132,252,0.15);
+      display: flex; z-index: 100;
+      max-width: 480px; margin: 0 auto;
+    }
+    .nav-item {
+      flex: 1; padding: 12px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; color: var(--muted); font-size: 10px; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-icon { font-size: 22px; }
+
+    /* Historique */
+    .annonce-item {
+      background: var(--surface2);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+      border: 1px solid rgba(192,132,252,0.1);
+    }
+    .annonce-item h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .annonce-item p  { font-size: 12px; color: var(--muted); }
+    .annonce-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .annonce-actions button {
+      flex: 1; padding: 8px; border-radius: 8px; border: none;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Bloc VENDFACILE à copier */
+    .bloc-copy {
+      background: var(--surface2);
+      border: 1px solid rgba(192,132,252,0.2);
+      border-radius: 12px; padding: 14px;
+      font-family: monospace; font-size: 11px;
+      color: var(--accent); word-break: break-all;
+      line-height: 1.5; margin-bottom: 12px;
+      cursor: pointer; position: relative;
+    }
+    .bloc-copy::after {
+      content: '📋 Appuyer pour copier';
+      display: block; margin-top: 8px;
+      font-size: 11px; color: var(--muted); font-family: 'DM Sans', sans-serif;
+    }
+
+    .divider { border: none; border-top: 1px solid rgba(192,132,252,0.1); margin: 16px 0; }
+
+    .error-box {
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 10px; padding: 12px; font-size: 13px; color: #fca5a5;
+      margin-bottom: 12px; display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">🏷️</div>
+    <div class="header-text">
+      <h1>VendFacile</h1>
+      <p>Photo → IA → Publication</p>
+    </div>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps" id="steps">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+  </div>
+
+  <!-- ÉCRAN 1 : Photo -->
+  <div class="card active" id="screen1">
+    <div class="card-head">
+      <div class="card-icon">📸</div>
+      <div class="card-title">Prenez une photo</div>
+    </div>
+    <div class="card-body">
+      <div class="photo-zone" id="photo-zone" onclick="document.getElementById('file-input').click()">
+        <div class="photo-icon">📷</div>
+        <div class="photo-zone-text"><strong style="color:var(--text)">Appuyer pour prendre une photo</strong><br>ou choisir dans la galerie</div>
+      </div>
+      <input type="file" id="file-input" accept="image/*" capture="environment" onchange="handlePhoto(event)"/>
+      <div id="photo-info" style="font-size:12px;color:var(--muted);margin-top:10px;display:none"></div>
+      <button class="btn btn-primary" id="btn-analyser" onclick="analyser()" style="margin-top:14px;display:none">
+        ✨ Analyser avec l'IA
+      </button>
+      <button class="btn btn-ghost" onclick="document.getElementById('file-input').click()" style="margin-top:10px;display:none" id="btn-rechoisir">
+        🔄 Choisir une autre photo
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 2 : Analyse + formulaire -->
+  <div class="card" id="screen2">
+    <div class="card-head">
+      <div class="card-icon">✨</div>
+      <div class="card-title">Votre annonce</div>
+    </div>
+    <div class="card-body">
+      <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Analyse de la photo en cours…</p>
+      </div>
+      <div id="form-content" style="display:none">
+        <div class="ai-badge">✨ Généré par IA — modifiez si besoin</div>
+        <div id="error-box" class="error-box"></div>
+        <div class="field">
+          <label>TITRE</label>
+          <input type="text" id="f-titre" maxlength="60"/>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>PRIX (€)</label>
+            <input type="number" id="f-prix" min="0"/>
+          </div>
+          <div class="field">
+            <label>ÉTAT</label>
+            <select id="f-etat">
+              <option value="new_without_tag">Neuf sans étiq.</option>
+              <option value="new_with_tag">Neuf avec étiq.</option>
+              <option value="very_good">Très bon état</option>
+              <option value="good">Bon état</option>
+              <option value="fair">Satisfaisant</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>CATÉGORIE</label>
+          <select id="f-cat">
+            <option value="electromenager">Électroménager</option>
+            <option value="mode">Mode / Vêtements</option>
+            <option value="jardin">Jardin</option>
+            <option value="bricolage">Bricolage</option>
+            <option value="sport">Sport / Loisirs</option>
+            <option value="informatique">Informatique</option>
+            <option value="jeux_jouets">Jeux / Jouets</option>
+            <option value="meubles">Meubles</option>
+            <option value="image_son">Image / Son</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>DESCRIPTION</label>
+          <textarea id="f-desc"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="validerEtPublier()">
+          Choisir où publier →
+        </button>
+        <button class="btn btn-ghost" onclick="goScreen(1)" style="margin-top:10px">
+          ← Nouvelle photo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 3 : Publication -->
+  <div class="card" id="screen3">
+    <div class="card-head">
+      <div class="card-icon">🚀</div>
+      <div class="card-title">Publier sur</div>
+    </div>
+    <div class="card-body">
+      <!-- Bloc à copier pour extension PC -->
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">📋 Bloc pour l'extension PC :</div>
+      <div class="bloc-copy" id="bloc-vendfacile" onclick="copierBloc()"></div>
+
+      <div class="divider"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Ouvrir directement :</div>
+
+      <div class="platform-grid">
+        <button class="btn btn-lbc" onclick="ouvrir('lbc')">🟠 Leboncoin</button>
+        <button class="btn btn-vinted" onclick="ouvrir('vinted')">🔵 Vinted</button>
+      </div>
+      <button class="btn btn-market" onclick="ouvrir('marketplace')">🔷 Facebook Marketplace</button>
+      <button class="btn btn-all" onclick="ouvrirTous()" style="margin-top:10px">🚀 Ouvrir les trois</button>
+
+      <div class="divider"></div>
+      <button class="btn btn-ghost" onclick="sauvegarder()">💾 Sauvegarder l'annonce</button>
+      <button class="btn btn-ghost" onclick="goScreen(1)" style="margin-top:10px">📸 Nouvelle annonce</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 4 : Historique -->
+  <div class="card" id="screen4" style="display:none">
+    <div class="card-head">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Mes annonces</div>
+    </div>
+    <div class="card-body" id="historique-body">
+      <p style="color:var(--muted);font-size:14px;text-align:center;padding:20px 0">Aucune annonce sauvegardée</p>
+    </div>
+  </div>
+
+</div><!-- .app -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Nav bottom -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-vendre" onclick="showNav('vendre')">
+    <div class="nav-icon">🏷️</div>
+    <div>Vendre</div>
+  </div>
+  <div class="nav-item" id="nav-annonces" onclick="showNav('annonces')">
+    <div class="nav-icon">📋</div>
+    <div>Mes annonces</div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 1;
+let currentBase64 = null;
+let currentMediaType = null;
+let currentData = null;
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showNav(tab) {
+  document.getElementById('nav-vendre').classList.toggle('active', tab === 'vendre');
+  document.getElementById('nav-annonces').classList.toggle('active', tab === 'annonces');
+  if (tab === 'vendre') {
+    document.getElementById('screen4').style.display = 'none';
+    goScreen(currentScreen);
+  } else {
+    ['screen1','screen2','screen3'].forEach(s => {
+      document.getElementById(s).classList.remove('active');
+      document.getElementById(s).style.display = 'none';
+    });
+    const s4 = document.getElementById('screen4');
+    s4.style.display = 'block';
+    s4.classList.add('active');
+    chargerHistorique();
+  }
+}
+
+function goScreen(n) {
+  currentScreen = n;
+  [1,2,3].forEach(i => {
+    const el = document.getElementById('screen' + i);
+    el.classList.remove('active');
+    el.style.display = 'none';
+  });
+  const target = document.getElementById('screen' + n);
+  target.style.display = 'block';
+  setTimeout(() => target.classList.add('active'), 10);
+
+  // Steps
+  [1,2,3].forEach(i => {
+    const dot = document.getElementById('dot' + i);
+    dot.classList.remove('active','done');
+    if (i < n) dot.classList.add('done');
+    else if (i === n) dot.classList.add('active');
+    if (i < 3) document.getElementById('line' + i).classList.toggle('done', i < n);
+  });
+}
+
+// ── Photo ─────────────────────────────────────────────────────────────────────
+function handlePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  currentMediaType = file.type || 'image/jpeg';
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentBase64 = ev.target.result.split(',')[1];
+    const zone = document.getElementById('photo-zone');
+    zone.innerHTML = `<img src="${ev.target.result}" alt="Photo"/>`;
+    document.getElementById('photo-info').textContent = file.name + ' — ' + Math.round(file.size/1024) + ' Ko';
+    document.getElementById('photo-info').style.display = 'block';
+    document.getElementById('btn-analyser').style.display = 'flex';
+    document.getElementById('btn-rechoisir').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Analyse IA ────────────────────────────────────────────────────────────────
+async function analyser() {
+  if (!currentBase64) return;
+  goScreen(2);
+  document.getElementById('loader').classList.add('active');
+  document.getElementById('form-content').style.display = 'none';
+  document.getElementById('error-box').style.display = 'none';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: currentMediaType, data: currentBase64 } },
+            { type: 'text', text: 'Analyse cet objet pour une annonce de vente en ligne en France. Réponds UNIQUEMENT avec un JSON valide sans markdown : {"titre":"max 60 chars accrocheur","prix":XX,"categorie":"parmi: electromenager,mode,jardin,bricolage,sport,informatique,jeux_jouets,meubles,image_son,autre","etat":"parmi: new_with_tag,new_without_tag,very_good,good,fair","description":"3 phrases percutantes"}' }
+          ]
+        }]
+      })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || 'Erreur API');
+
+    const text = data.content.find(b => b.type === 'text')?.text || '';
+    const s = text.indexOf('{'), e = text.lastIndexOf('}');
+    if (s === -1) throw new Error('Réponse invalide');
+    const obj = JSON.parse(text.substring(s, e+1));
+
+    document.getElementById('f-titre').value = obj.titre || '';
+    document.getElementById('f-prix').value  = obj.prix  || '';
+    document.getElementById('f-desc').value  = obj.description || '';
+    document.getElementById('f-etat').value  = obj.etat || 'good';
+    document.getElementById('f-cat').value   = obj.categorie || 'autre';
+
+  } catch(err) {
+    // Si API inaccessible (même problème que dans l'artifact), afficher formulaire vide
+    const eb = document.getElementById('error-box');
+    eb.textContent = '⚠️ Analyse auto indisponible — remplissez manuellement les champs.';
+    eb.style.display = 'block';
+  }
+
+  document.getElementById('loader').classList.remove('active');
+  document.getElementById('form-content').style.display = 'block';
+}
+
+// ── Valider et préparer la publication ────────────────────────────────────────
+function validerEtPublier() {
+  const titre = document.getElementById('f-titre').value.trim();
+  const prix  = document.getElementById('f-prix').value.trim();
+  const desc  = document.getElementById('f-desc').value.trim();
+  const etat  = document.getElementById('f-etat').value;
+  const cat   = document.getElementById('f-cat').value;
+  if (!titre || !prix || !desc) { toast('⚠️ Remplissez titre, prix et description'); return; }
+
+  currentData = { titre, prix, etat, cat, desc };
+
+  // Générer le bloc VENDFACILE pour l'extension PC
+  const bloc = `VENDFACILE||${titre}||${prix}||${etat}||${cat}||${desc}`;
+  document.getElementById('bloc-vendfacile').textContent = bloc;
+
+  goScreen(3);
+}
+
+// ── Copier le bloc ────────────────────────────────────────────────────────────
+function copierBloc() {
+  const text = document.getElementById('bloc-vendfacile').textContent;
+  navigator.clipboard.writeText(text).then(() => toast('✅ Bloc copié !')).catch(() => toast('⚠️ Copie manuelle nécessaire'));
+}
+
+// ── Ouvrir les sites ──────────────────────────────────────────────────────────
+function ouvrir(site) {
+  const urls = {
+    lbc:         'https://www.leboncoin.fr/deposer-une-annonce',
+    vinted:      'https://www.vinted.fr/',
+    marketplace: 'https://www.facebook.com/marketplace/create/item/'
+  };
+  window.open(urls[site], '_blank');
+  toast('Ouverture en cours…');
+}
+
+function ouvrirTous() {
+  ouvrir('lbc');
+  setTimeout(() => ouvrir('vinted'), 600);
+  setTimeout(() => ouvrir('marketplace'), 1200);
+}
+
+// ── Sauvegarder ───────────────────────────────────────────────────────────────
+function sauvegarder() {
+  if (!currentData) return;
+  const annonces = JSON.parse(localStorage.getItem('vf_annonces') || '[]');
+  annonces.unshift({ ...currentData, date: new Date().toLocaleDateString('fr-FR'), id: Date.now() });
+  localStorage.setItem('vf_annonces', JSON.stringify(annonces));
+  toast('✅ Annonce sauvegardée !');
+}
+
+function chargerHistorique() {
+  const annonces = JSON.parse(localStorage.getItem('vf_annonces') || '[]');
+  const el = document.getElementById('historique-body');
+  if (!annonces.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:14px;text-align:center;padding:20px 0">Aucune annonce sauvegardée</p>';
+    return;
+  }
+  el.innerHTML = annonces.map(a => `
+    <div class="annonce-item">
+      <h3>${a.titre}</h3>
+      <p>${a.prix} € — ${a.date}</p>
+      <div class="annonce-actions">
+        <button onclick="chargerAnnonce(${a.id})" style="background:var(--accent);color:#1a0533">Recharger</button>
+        <button onclick="supprimerAnnonce(${a.id})" style="background:rgba(239,68,68,0.2);color:#fca5a5">Supprimer</button>
+      </div>
+    </div>`).join('');
+}
+
+function chargerAnnonce(id) {
+  const annonces = JSON.parse(localStorage.getItem('vf_annonces') || '[]');
+  const a = annonces.find(x => x.id === id);
+  if (!a) return;
+  currentData = a;
+  const bloc = `VENDFACILE||${a.titre}||${a.prix}||${a.etat}||${a.cat}||${a.desc}`;
+  document.getElementById('bloc-vendfacile').textContent = bloc;
+  showNav('vendre');
+  goScreen(3);
+}
+
+function supprimerAnnonce(id) {
+  const annonces = JSON.parse(localStorage.getItem('vf_annonces') || '[]').filter(x => x.id !== id);
+  localStorage.setItem('vf_annonces', JSON.stringify(annonces));
+  chargerHistorique();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
+</body>
+</html>
