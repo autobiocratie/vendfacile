@@ -10,96 +10,60 @@
   <link rel="manifest" href="manifest.json"/>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
   <style>
-    :root {
-      --bg: #0e0118; --surface: #1a0533; --surface2: #250845;
-      --accent: #c084fc; --accent2: #38bdf8; --green: #4ade80;
-      --text: #f0e6ff; --muted: #9f7ec0; --radius: 18px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100dvh; overflow-x: hidden; }
-    body::before { content:''; position:fixed; inset:0; z-index:0; background: radial-gradient(ellipse 60% 40% at 20% 10%, #3b0764 0%, transparent 60%), radial-gradient(ellipse 50% 50% at 80% 80%, #0c4a6e 0%, transparent 60%); }
-
-    .app { position:relative; z-index:1; max-width:480px; margin:0 auto; padding:0 0 100px; }
-
-    .header { padding:52px 24px 20px; display:flex; align-items:center; gap:14px; }
-    .logo { width:48px; height:48px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 8px 32px rgba(192,132,252,0.4); }
-    .header-text h1 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .header-text p { font-size:12px; color:var(--muted); margin-top:2px; }
-
-    .steps { display:flex; align-items:center; padding:0 24px; margin-bottom:24px; }
-    .step-dot { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; border:2px solid var(--surface2); background:var(--surface); color:var(--muted); transition:all 0.3s; flex-shrink:0; }
-    .step-dot.active { background:var(--accent); border-color:var(--accent); color:#1a0533; }
-    .step-dot.done   { background:var(--green);  border-color:var(--green);  color:#1a0533; }
-    .step-line { flex:1; height:2px; background:var(--surface2); transition:background 0.3s; }
-    .step-line.done { background:var(--green); }
-
-    .card { margin:0 16px 16px; background:var(--surface); border:1px solid rgba(192,132,252,0.15); border-radius:var(--radius); overflow:hidden; display:none; }
-    .card.active { display:block; animation:fadeUp 0.3s ease; }
-    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-
-    .card-head { padding:16px 20px 12px; border-bottom:1px solid rgba(192,132,252,0.1); display:flex; align-items:center; gap:10px; }
-    .card-icon { font-size:20px; }
-    .card-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
-    .card-body { padding:20px; }
-
-    .photo-zone { border:2px dashed rgba(192,132,252,0.3); border-radius:14px; min-height:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; gap:12px; background:rgba(192,132,252,0.04); position:relative; overflow:hidden; }
-    .photo-zone img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; border-radius:12px; }
-    .photo-zone-text { font-size:14px; color:var(--muted); text-align:center; line-height:1.5; }
-    .photo-icon { font-size:42px; }
-    #file-input { display:none; }
-
-    .btn { width:100%; padding:14px; border-radius:12px; border:none; font-size:15px; font-weight:600; font-family:'DM Sans',sans-serif; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:transform 0.1s,opacity 0.1s; }
-    .btn:active { transform:scale(0.97); }
-    .btn+.btn { margin-top:10px; }
-    .btn-primary { background:linear-gradient(135deg,var(--accent),#a855f7); color:#1a0533; box-shadow:0 4px 24px rgba(192,132,252,0.35); }
-    .btn-claude  { background:linear-gradient(135deg,#f97316,#ec4899); color:#fff; box-shadow:0 4px 20px rgba(249,115,22,0.3); }
-    .btn-lbc     { background:#FF6E14; color:#fff; }
-    .btn-vinted  { background:#09B1BA; color:#fff; }
-    .btn-market  { background:#1877F2; color:#fff; }
-    .btn-all     { background:linear-gradient(135deg,#FF6E14,#09B1BA); color:#fff; }
-    .btn-ghost   { background:rgba(192,132,252,0.1); color:var(--accent); border:1px solid rgba(192,132,252,0.2); }
-
-    .field { margin-bottom:14px; }
-    .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:500; }
-    .field input, .field textarea, .field select { width:100%; padding:12px 14px; background:var(--surface2); border:1px solid rgba(192,132,252,0.15); border-radius:10px; color:var(--text); font-size:14px; font-family:'DM Sans',sans-serif; }
-    .field input:focus, .field textarea:focus, .field select:focus { outline:none; border-color:var(--accent); }
-    .field textarea { min-height:90px; resize:none; line-height:1.6; }
-    .field select option { background:#250845; }
-    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-
-    /* Zone coller */
-    .paste-zone { width:100%; min-height:60px; padding:12px; background:var(--surface2); border:2px dashed rgba(192,132,252,0.4); border-radius:12px; font-size:12px; font-family:monospace; color:var(--accent); resize:none; line-height:1.5; }
-    .paste-zone:focus { outline:none; border-color:var(--accent); }
-
-    .info-box { background:rgba(192,132,252,0.08); border:1px solid rgba(192,132,252,0.2); border-radius:12px; padding:14px; font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:14px; }
-    .info-box strong { color:var(--text); display:block; margin-bottom:4px; }
-
-    .step-instruction { display:flex; gap:12px; align-items:flex-start; margin-bottom:14px; }
-    .step-n { width:26px; height:26px; border-radius:50%; background:var(--accent); color:#1a0533; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
-    .step-txt { font-size:13px; color:var(--text); line-height:1.5; }
-    .step-txt span { color:var(--muted); font-size:12px; display:block; }
-
-    .ai-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(192,132,252,0.15); border:1px solid rgba(192,132,252,0.3); color:var(--accent); font-size:12px; padding:5px 12px; border-radius:20px; margin-bottom:16px; }
-
-    .bloc-copy { background:var(--surface2); border:1px solid rgba(192,132,252,0.2); border-radius:12px; padding:14px; font-family:monospace; font-size:11px; color:var(--accent); word-break:break-all; line-height:1.5; margin-bottom:12px; cursor:pointer; }
-    .bloc-copy::after { content:'📋 Appuyer pour copier'; display:block; margin-top:8px; font-size:11px; color:var(--muted); font-family:'DM Sans',sans-serif; }
-
-    .platform-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
-    .divider { border:none; border-top:1px solid rgba(192,132,252,0.1); margin:16px 0; }
-
-    .toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--surface2); border:1px solid rgba(192,132,252,0.3); color:var(--text); padding:12px 20px; border-radius:30px; font-size:13px; font-weight:500; z-index:999; opacity:0; transition:all 0.3s; white-space:nowrap; pointer-events:none; }
-    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-
-    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(26,5,51,0.95); backdrop-filter:blur(20px); border-top:1px solid rgba(192,132,252,0.15); display:flex; z-index:100; max-width:480px; margin:0 auto; }
-    .nav-item { flex:1; padding:12px 8px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:var(--muted); font-size:10px; font-weight:500; transition:color 0.2s; }
-    .nav-item.active { color:var(--accent); }
-    .nav-icon { font-size:22px; }
-
-    .annonce-item { background:var(--surface2); border-radius:12px; padding:14px 16px; margin-bottom:10px; border:1px solid rgba(192,132,252,0.1); }
-    .annonce-item h3 { font-size:14px; font-weight:600; margin-bottom:4px; }
-    .annonce-item p  { font-size:12px; color:var(--muted); }
-    .annonce-actions { display:flex; gap:8px; margin-top:10px; }
-    .annonce-actions button { flex:1; padding:8px; border-radius:8px; border:none; font-size:12px; font-weight:600; cursor:pointer; }
+    :root{--bg:#0e0118;--surface:#1a0533;--surface2:#250845;--accent:#c084fc;--accent2:#38bdf8;--green:#4ade80;--text:#f0e6ff;--muted:#9f7ec0;--radius:18px;}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100dvh;overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 60% 40% at 20% 10%,#3b0764 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 80% 80%,#0c4a6e 0%,transparent 60%);}
+    .app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 0 100px;}
+    .header{padding:52px 24px 20px;display:flex;align-items:center;gap:14px;}
+    .logo{width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 32px rgba(192,132,252,0.4);}
+    .header-text h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .header-text p{font-size:12px;color:var(--muted);margin-top:2px;}
+    .card{margin:0 16px 16px;background:var(--surface);border:1px solid rgba(192,132,252,0.15);border-radius:var(--radius);overflow:hidden;display:none;}
+    .card.active{display:block;animation:fadeUp 0.3s ease;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .card-head{padding:16px 20px 12px;border-bottom:1px solid rgba(192,132,252,0.1);display:flex;align-items:center;gap:10px;}
+    .card-icon{font-size:22px;}
+    .card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+    .card-body{padding:20px;}
+    .btn{width:100%;padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform 0.1s;}
+    .btn:active{transform:scale(0.97);}
+    .btn+.btn{margin-top:10px;}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),#a855f7);color:#1a0533;box-shadow:0 4px 24px rgba(192,132,252,0.35);}
+    .btn-lbc{background:#FF6E14;color:#fff;}
+    .btn-vinted{background:#09B1BA;color:#fff;}
+    .btn-market{background:#1877F2;color:#fff;}
+    .btn-all{background:linear-gradient(135deg,#FF6E14,#09B1BA);color:#fff;}
+    .btn-ghost{background:rgba(192,132,252,0.1);color:var(--accent);border:1px solid rgba(192,132,252,0.2);}
+    .field{margin-bottom:14px;}
+    .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+    .field input,.field textarea,.field select{width:100%;padding:12px 14px;background:var(--surface2);border:1px solid rgba(192,132,252,0.15);border-radius:10px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;}
+    .field textarea{min-height:90px;resize:none;line-height:1.6;}
+    .field select option{background:#250845;}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .platform-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+    .divider{border:none;border-top:1px solid rgba(192,132,252,0.1);margin:16px 0;}
+    .ai-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(192,132,252,0.15);border:1px solid rgba(192,132,252,0.3);color:var(--accent);font-size:12px;padding:5px 12px;border-radius:20px;margin-bottom:16px;}
+    /* Écran de chargement auto */
+    .loading-screen{text-align:center;padding:40px 20px;}
+    .big-spinner{width:60px;height:60px;border:4px solid rgba(192,132,252,0.2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .success-icon{font-size:60px;display:block;margin-bottom:16px;animation:pop 0.4s ease;}
+    @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+    /* Fallback collage */
+    .paste-zone{width:100%;min-height:70px;padding:14px;background:var(--surface2);border:2px dashed rgba(192,132,252,0.4);border-radius:12px;font-size:12px;font-family:monospace;color:var(--accent);resize:none;line-height:1.5;}
+    .info-box{background:rgba(192,132,252,0.08);border:1px solid rgba(192,132,252,0.2);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+    .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid rgba(192,132,252,0.3);color:var(--text);padding:12px 20px;border-radius:30px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:all 0.3s;white-space:nowrap;pointer-events:none;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(26,5,51,0.95);backdrop-filter:blur(20px);border-top:1px solid rgba(192,132,252,0.15);display:flex;z-index:100;max-width:480px;margin:0 auto;}
+    .nav-item{flex:1;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--muted);font-size:10px;font-weight:500;}
+    .nav-item.active{color:var(--accent);}
+    .nav-icon{font-size:22px;}
+    .annonce-item{background:var(--surface2);border-radius:12px;padding:14px 16px;margin-bottom:10px;border:1px solid rgba(192,132,252,0.1);}
+    .annonce-item h3{font-size:14px;font-weight:600;margin-bottom:4px;}
+    .annonce-item p{font-size:12px;color:var(--muted);}
+    .annonce-actions{display:flex;gap:8px;margin-top:10px;}
+    .annonce-actions button{flex:1;padding:8px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;}
   </style>
 </head>
 <body>
@@ -112,88 +76,59 @@
     </div>
   </div>
 
-  <div class="steps">
-    <div class="step-dot active" id="dot1">1</div>
-    <div class="step-line" id="line1"></div>
-    <div class="step-dot" id="dot2">2</div>
-    <div class="step-line" id="line2"></div>
-    <div class="step-dot" id="dot3">3</div>
-    <div class="step-line" id="line3"></div>
-    <div class="step-dot" id="dot4">4</div>
-  </div>
-
-  <!-- ÉCRAN 1 : Photo -->
-  <div class="card active" id="screen1">
-    <div class="card-head"><div class="card-icon">📸</div><div class="card-title">1. Prenez une photo</div></div>
+  <!-- ÉCRAN AUTO : chargement depuis URL -->
+  <div class="card" id="screen-auto">
+    <div class="card-head"><div class="card-icon">⚡</div><div class="card-title">Chargement de l'annonce…</div></div>
     <div class="card-body">
-      <div class="photo-zone" id="photo-zone" onclick="document.getElementById('file-input').click()">
-        <div class="photo-icon">📷</div>
-        <div class="photo-zone-text"><strong style="color:var(--text)">Appuyer pour prendre une photo</strong><br>ou choisir dans la galerie</div>
+      <div class="loading-screen" id="loading-anim">
+        <div class="big-spinner"></div>
+        <p style="color:var(--muted);font-size:14px">Récupération des données…</p>
       </div>
-      <input type="file" id="file-input" accept="image/*" capture="environment" onchange="handlePhoto(event)"/>
-      <button class="btn btn-primary" id="btn-suite" onclick="goScreen(2)" style="margin-top:14px;display:none">
-        Continuer →
-      </button>
-      <button class="btn btn-ghost" onclick="document.getElementById('file-input').click()" style="margin-top:10px;display:none" id="btn-rechoisir">
-        🔄 Autre photo
-      </button>
     </div>
   </div>
 
-  <!-- ÉCRAN 2 : Envoyer à Claude -->
-  <div class="card" id="screen2">
-    <div class="card-head"><div class="card-icon">🤖</div><div class="card-title">2. Envoyer à Claude</div></div>
+  <!-- ÉCRAN ACCUEIL -->
+  <div class="card" id="screen-home">
+    <div class="card-head"><div class="card-icon">🏷️</div><div class="card-title">Prêt à vendre</div></div>
     <div class="card-body">
       <div class="info-box">
-        <strong>Comment ça marche ?</strong>
-        Claude analyse votre photo et génère l'annonce complète. Il suffit d'ouvrir Claude.ai, joindre la photo, et copier le résultat ici.
+        <strong style="color:var(--text)">Comment utiliser VendFacile :</strong>
+        1. Envoyez une photo à Claude.ai<br>
+        2. Claude génère un lien → appuyez dessus<br>
+        3. L'annonce s'ouvre ici automatiquement<br>
+        4. Publiez sur Leboncoin, Vinted, Marketplace
       </div>
-
-      <div class="step-instruction">
-        <div class="step-n">1</div>
-        <div class="step-txt">Appuyez sur le bouton ci-dessous pour ouvrir Claude.ai
-          <span>L'app reste ouverte en arrière-plan</span>
-        </div>
-      </div>
-      <div class="step-instruction">
-        <div class="step-n">2</div>
-        <div class="step-txt">Dans Claude, joignez votre photo (📎) et envoyez
-          <span>Claude génère automatiquement le bloc VENDFACILE||...</span>
-        </div>
-      </div>
-      <div class="step-instruction">
-        <div class="step-n">3</div>
-        <div class="step-txt">Copiez le bloc VENDFACILE||... et revenez ici
-          <span>Collez-le dans la zone à l'étape suivante</span>
-        </div>
-      </div>
-
-      <button class="btn btn-claude" onclick="ouvrirClaude()">
-        🤖 Ouvrir Claude.ai
-      </button>
-      <button class="btn btn-primary" onclick="goScreen(3)" style="margin-top:10px">
-        J'ai copié le bloc → Coller ici
-      </button>
-      <button class="btn btn-ghost" onclick="goScreen(1)" style="margin-top:10px">← Retour</button>
+      <button class="btn btn-primary" onclick="goScreen('manual')">✏️ Saisir manuellement</button>
+      <button class="btn btn-ghost" onclick="goScreen('paste')" style="margin-top:10px">📋 Coller un bloc VENDFACILE</button>
     </div>
   </div>
 
-  <!-- ÉCRAN 3 : Coller le bloc -->
-  <div class="card" id="screen3">
-    <div class="card-head"><div class="card-icon">📋</div><div class="card-title">3. Coller le bloc Claude</div></div>
+  <!-- ÉCRAN PUBLICATION -->
+  <div class="card" id="screen-publish">
+    <div class="card-head"><div class="card-icon">🚀</div><div class="card-title">Publier l'annonce</div></div>
     <div class="card-body">
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Collez ici le bloc <strong style="color:var(--accent)">VENDFACILE||...</strong> copié depuis Claude :</p>
-      <textarea class="paste-zone" id="zone-coller" placeholder="VENDFACILE||titre||prix||etat||categorie||description..."></textarea>
-      <button class="btn btn-primary" onclick="importerBloc()" style="margin-top:12px">
-        ⚡ Importer l'annonce
-      </button>
-      <button class="btn btn-ghost" onclick="goScreen(2)" style="margin-top:10px">← Retour</button>
-
+      <div class="ai-badge">✅ Annonce prête</div>
+      <div id="recap" style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:18px;line-height:1.8;font-size:13px;"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Publier sur :</div>
+      <div class="platform-grid">
+        <button class="btn btn-lbc"    onclick="ouvrir('lbc')">🟠 Leboncoin</button>
+        <button class="btn btn-vinted" onclick="ouvrir('vinted')">🔵 Vinted</button>
+      </div>
+      <button class="btn btn-market" onclick="ouvrir('marketplace')">🔷 Facebook Marketplace</button>
+      <button class="btn btn-all"    onclick="ouvrirTous()" style="margin-top:10px">🚀 Les trois en même temps</button>
       <div class="divider"></div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Ou remplissez manuellement :</p>
-      <div class="field"><label>TITRE</label><input type="text" id="f-titre" maxlength="60"/></div>
+      <button class="btn btn-ghost" onclick="sauvegarder()">💾 Sauvegarder</button>
+      <button class="btn btn-ghost" onclick="goScreen('home')" style="margin-top:10px">📸 Nouvelle annonce</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN SAISIE MANUELLE -->
+  <div class="card" id="screen-manual">
+    <div class="card-head"><div class="card-icon">✏️</div><div class="card-title">Saisie manuelle</div></div>
+    <div class="card-body">
+      <div class="field"><label>TITRE *</label><input type="text" id="f-titre" maxlength="60"/></div>
       <div class="row2">
-        <div class="field"><label>PRIX (€)</label><input type="number" id="f-prix" min="0"/></div>
+        <div class="field"><label>PRIX (€) *</label><input type="number" id="f-prix" min="0"/></div>
         <div class="field"><label>ÉTAT</label>
           <select id="f-etat">
             <option value="new_without_tag">Neuf sans étiq.</option>
@@ -218,34 +153,25 @@
           <option value="autre">Autre</option>
         </select>
       </div>
-      <div class="field"><label>DESCRIPTION</label><textarea id="f-desc"></textarea></div>
+      <div class="field"><label>DESCRIPTION *</label><textarea id="f-desc"></textarea></div>
       <button class="btn btn-primary" onclick="validerManuel()">Continuer →</button>
+      <button class="btn btn-ghost"   onclick="goScreen('home')" style="margin-top:10px">← Retour</button>
     </div>
   </div>
 
-  <!-- ÉCRAN 4 : Publication -->
-  <div class="card" id="screen4">
-    <div class="card-head"><div class="card-icon">🚀</div><div class="card-title">4. Publier</div></div>
+  <!-- ÉCRAN COLLER -->
+  <div class="card" id="screen-paste">
+    <div class="card-head"><div class="card-icon">📋</div><div class="card-title">Coller le bloc Claude</div></div>
     <div class="card-body">
-      <div class="ai-badge">✅ Annonce prête</div>
-      <div id="recap" style="background:var(--surface2);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13px;line-height:1.7;"></div>
-
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Ouvrir directement :</div>
-      <div class="platform-grid">
-        <button class="btn btn-lbc"    onclick="ouvrir('lbc')">🟠 Leboncoin</button>
-        <button class="btn btn-vinted" onclick="ouvrir('vinted')">🔵 Vinted</button>
-      </div>
-      <button class="btn btn-market" onclick="ouvrir('marketplace')">🔷 Facebook Marketplace</button>
-      <button class="btn btn-all"    onclick="ouvrirTous()" style="margin-top:10px">🚀 Les trois en même temps</button>
-
-      <div class="divider"></div>
-      <button class="btn btn-ghost" onclick="sauvegarder()">💾 Sauvegarder l'annonce</button>
-      <button class="btn btn-ghost" onclick="goScreen(1)" style="margin-top:10px">📸 Nouvelle annonce</button>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Collez le bloc <strong style="color:var(--accent)">VENDFACILE||...</strong> ici :</p>
+      <textarea class="paste-zone" id="zone-coller" placeholder="VENDFACILE||titre||prix||..." oninput="detecterBloc()"></textarea>
+      <button class="btn btn-primary" onclick="importerZone()" style="margin-top:12px">⚡ Importer</button>
+      <button class="btn btn-ghost"   onclick="goScreen('home')" style="margin-top:10px">← Retour</button>
     </div>
   </div>
 
-  <!-- ÉCRAN Historique -->
-  <div class="card" id="screen-hist" style="display:none">
+  <!-- ÉCRAN HISTORIQUE -->
+  <div class="card" id="screen-hist">
     <div class="card-head"><div class="card-icon">📋</div><div class="card-title">Mes annonces</div></div>
     <div class="card-body" id="historique-body">
       <p style="color:var(--muted);font-size:14px;text-align:center;padding:20px 0">Aucune annonce sauvegardée</p>
@@ -254,116 +180,107 @@
 </div>
 
 <div class="toast" id="toast"></div>
-
 <div class="bottom-nav">
   <div class="nav-item active" id="nav-vendre"   onclick="showNav('vendre')"><div class="nav-icon">🏷️</div><div>Vendre</div></div>
   <div class="nav-item"        id="nav-annonces" onclick="showNav('annonces')"><div class="nav-icon">📋</div><div>Mes annonces</div></div>
 </div>
 
 <script>
-let currentScreen = 1;
 let currentData = null;
-const SCREENS = 4;
+let currentNavScreen = 'home';
 
-function goScreen(n) {
-  currentScreen = n;
-  for (let i = 1; i <= SCREENS; i++) {
-    const el = document.getElementById('screen' + i);
-    el.classList.remove('active');
-    el.style.display = 'none';
-  }
-  const t = document.getElementById('screen' + n);
-  t.style.display = 'block';
-  setTimeout(() => t.classList.add('active'), 10);
-  // Steps
-  for (let i = 1; i <= SCREENS; i++) {
-    const dot = document.getElementById('dot' + i);
-    if (!dot) continue;
-    dot.classList.remove('active','done');
-    if (i < n) dot.classList.add('done');
-    else if (i === n) dot.classList.add('active');
-    const line = document.getElementById('line' + i);
-    if (line) line.classList.toggle('done', i < n);
-  }
-  window.scrollTo(0, 0);
+const SCREENS = ['auto','home','publish','manual','paste','hist'];
+
+function goScreen(name) {
+  SCREENS.forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) { el.classList.remove('active'); el.style.display = 'none'; }
+  });
+  const t = document.getElementById('screen-' + name);
+  if (t) { t.style.display = 'block'; setTimeout(() => t.classList.add('active'), 10); }
+  if (name !== 'hist') currentNavScreen = name;
+  window.scrollTo(0,0);
 }
 
 function showNav(tab) {
   document.getElementById('nav-vendre').classList.toggle('active', tab==='vendre');
   document.getElementById('nav-annonces').classList.toggle('active', tab==='annonces');
-  if (tab === 'vendre') {
-    document.getElementById('screen-hist').style.display = 'none';
-    document.getElementById('screen-hist').classList.remove('active');
-    goScreen(currentScreen);
-  } else {
-    for (let i = 1; i <= SCREENS; i++) {
-      const el = document.getElementById('screen' + i);
-      el.classList.remove('active'); el.style.display = 'none';
+  if (tab === 'vendre') goScreen(currentNavScreen);
+  else { goScreen('hist'); chargerHistorique(); }
+}
+
+// ── Chargement depuis URL ─────────────────────────────────────────────────────
+function chargerDepuisURL() {
+  const params = new URLSearchParams(window.location.search);
+  const vf = params.get('vf');
+  if (!vf) { goScreen('home'); return; }
+
+  goScreen('auto');
+  setTimeout(() => {
+    try {
+      const decoded = decodeURIComponent(vf);
+      importerBloc(decoded, true);
+    } catch(e) {
+      toast('⚠️ Lien invalide');
+      goScreen('home');
     }
-    const h = document.getElementById('screen-hist');
-    h.style.display = 'block';
-    setTimeout(() => h.classList.add('active'), 10);
-    chargerHistorique();
-  }
+  }, 800);
 }
 
-// Photo
-function handlePhoto(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  const zone = document.getElementById('photo-zone');
-  zone.innerHTML = `<img src="${url}" alt="Photo"/>`;
-  document.getElementById('btn-suite').style.display = 'flex';
-  document.getElementById('btn-rechoisir').style.display = 'flex';
-}
-
-// Ouvrir Claude
-function ouvrirClaude() {
-  window.open('https://claude.ai', '_blank');
-  toast('Claude.ai ouvert — joignez votre photo !');
-}
-
-// Importer le bloc VENDFACILE
-function importerBloc() {
-  const text = document.getElementById('zone-coller').value.trim();
+// ── Import bloc ───────────────────────────────────────────────────────────────
+function importerBloc(text, fromURL) {
+  text = (text || '').trim();
   if (!text.startsWith('VENDFACILE||')) {
-    toast('⚠️ Copiez le bloc VENDFACILE||... depuis Claude'); return;
+    toast('⚠️ Format invalide'); goScreen('home'); return;
   }
   const parts = text.split('||');
-  if (parts.length < 6) { toast('⚠️ Bloc incomplet'); return; }
+  if (parts.length < 6) { toast('⚠️ Bloc incomplet'); goScreen('home'); return; }
+
   document.getElementById('f-titre').value = parts[1] || '';
   document.getElementById('f-prix').value  = parts[2] || '';
   document.getElementById('f-etat').value  = parts[3] || '';
   document.getElementById('f-cat').value   = parts[4] || '';
   document.getElementById('f-desc').value  = parts.slice(5).join('||') || '';
+
   currentData = { titre:parts[1], prix:parts[2], etat:parts[3], cat:parts[4], desc:parts.slice(5).join('||') };
-  afficherRecap();
-  goScreen(4);
-  toast('✅ Annonce importée !');
+
+  if (fromURL) {
+    // Animation de succès avant d'afficher la publication
+    const body = document.querySelector('#screen-auto .card-body');
+    body.innerHTML = `<div class="loading-screen"><span class="success-icon">✅</span><p style="color:var(--green);font-size:16px;font-weight:700">${parts[1]}</p><p style="color:var(--muted);margin-top:8px">${parts[2]} €</p></div>`;
+    setTimeout(() => { afficherRecap(); goScreen('publish'); }, 1200);
+  } else {
+    afficherRecap(); goScreen('publish');
+  }
 }
 
-// Valider manuel
+function detecterBloc() {
+  const text = document.getElementById('zone-coller').value.trim();
+  if (text.startsWith('VENDFACILE||')) importerBloc(text, false);
+}
+
+function importerZone() {
+  importerBloc(document.getElementById('zone-coller').value, false);
+}
+
 function validerManuel() {
   const titre = document.getElementById('f-titre').value.trim();
   const prix  = document.getElementById('f-prix').value.trim();
   const desc  = document.getElementById('f-desc').value.trim();
   if (!titre || !prix || !desc) { toast('⚠️ Remplissez titre, prix et description'); return; }
-  currentData = { titre, prix, etat: document.getElementById('f-etat').value, cat: document.getElementById('f-cat').value, desc };
-  afficherRecap();
-  goScreen(4);
+  currentData = { titre, prix, etat:document.getElementById('f-etat').value, cat:document.getElementById('f-cat').value, desc };
+  afficherRecap(); goScreen('publish');
 }
 
-// Afficher récap
 function afficherRecap() {
   if (!currentData) return;
   document.getElementById('recap').innerHTML =
-    `<strong style="color:var(--text)">${currentData.titre}</strong><br>
-     <span style="color:var(--accent)">${currentData.prix} €</span> · ${currentData.etat}<br>
-     <span style="color:var(--muted);font-size:12px">${currentData.desc.substring(0,100)}…</span>`;
+    `<strong style="color:var(--text);font-size:16px">${currentData.titre}</strong><br>
+     <span style="color:var(--accent);font-size:18px;font-weight:700">${currentData.prix} €</span>
+     <span style="color:var(--muted)"> · ${currentData.etat}</span><br>
+     <span style="color:var(--muted);font-size:12px">${(currentData.desc||'').substring(0,120)}…</span>`;
 }
 
-// Ouvrir les sites
 function ouvrir(site) {
   const urls = { lbc:'https://www.leboncoin.fr/deposer-une-annonce', vinted:'https://www.vinted.fr/', marketplace:'https://www.facebook.com/marketplace/create/item/' };
   window.open(urls[site], '_blank');
@@ -374,23 +291,21 @@ function ouvrirTous() {
   setTimeout(() => ouvrir('marketplace'), 1000);
 }
 
-// Sauvegarder
 function sauvegarder() {
   if (!currentData) return;
-  const annonces = JSON.parse(localStorage.getItem('vf_annonces') || '[]');
-  annonces.unshift({ ...currentData, date: new Date().toLocaleDateString('fr-FR'), id: Date.now() });
+  const annonces = JSON.parse(localStorage.getItem('vf_annonces')||'[]');
+  annonces.unshift({...currentData, date:new Date().toLocaleDateString('fr-FR'), id:Date.now()});
   localStorage.setItem('vf_annonces', JSON.stringify(annonces));
   toast('✅ Annonce sauvegardée !');
 }
 
 function chargerHistorique() {
-  const annonces = JSON.parse(localStorage.getItem('vf_annonces') || '[]');
+  const annonces = JSON.parse(localStorage.getItem('vf_annonces')||'[]');
   const el = document.getElementById('historique-body');
-  if (!annonces.length) { el.innerHTML = '<p style="color:var(--muted);font-size:14px;text-align:center;padding:20px 0">Aucune annonce sauvegardée</p>'; return; }
-  el.innerHTML = annonces.map(a => `
+  if (!annonces.length) { el.innerHTML='<p style="color:var(--muted);font-size:14px;text-align:center;padding:20px 0">Aucune annonce sauvegardée</p>'; return; }
+  el.innerHTML = annonces.map(a=>`
     <div class="annonce-item">
-      <h3>${a.titre}</h3>
-      <p>${a.prix} € — ${a.date}</p>
+      <h3>${a.titre}</h3><p>${a.prix} € — ${a.date}</p>
       <div class="annonce-actions">
         <button onclick="chargerAnnonce(${a.id})" style="background:var(--accent);color:#1a0533">Recharger</button>
         <button onclick="supprimerAnnonce(${a.id})" style="background:rgba(239,68,68,0.2);color:#fca5a5">Supprimer</button>
@@ -399,36 +314,24 @@ function chargerHistorique() {
 }
 
 function chargerAnnonce(id) {
-  const a = JSON.parse(localStorage.getItem('vf_annonces') || '[]').find(x => x.id === id);
+  const a = JSON.parse(localStorage.getItem('vf_annonces')||'[]').find(x=>x.id===id);
   if (!a) return;
-  currentData = a;
-  afficherRecap();
-  showNav('vendre');
-  goScreen(4);
+  currentData = a; afficherRecap(); showNav('vendre'); goScreen('publish');
 }
-
 function supprimerAnnonce(id) {
-  const annonces = JSON.parse(localStorage.getItem('vf_annonces') || '[]').filter(x => x.id !== id);
-  localStorage.setItem('vf_annonces', JSON.stringify(annonces));
+  localStorage.setItem('vf_annonces', JSON.stringify(JSON.parse(localStorage.getItem('vf_annonces')||'[]').filter(x=>x.id!==id)));
   chargerHistorique();
 }
 
-// Auto-import au collage
-document.getElementById('zone-coller').addEventListener('paste', () => {
-  setTimeout(() => {
-    const text = document.getElementById('zone-coller').value.trim();
-    if (text.startsWith('VENDFACILE||')) importerBloc();
-  }, 80);
-});
-
 function toast(msg) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3000);
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/vendfacile/sw.js');
+// Démarrage
+chargerDepuisURL();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
